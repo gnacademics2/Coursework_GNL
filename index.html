@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1B2738">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coursework Dossier">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>VTU Ph.D. Coursework Dossier</title>
+<style>
+  :root{
+    --paper:#FAF8F2;
+    --paper-deep:#F2EFE6;
+    --grid:#E2DFD4;
+    --ink:#20242C;
+    --ink-soft:#5B6270;
+    --ink-faint:#8A8F99;
+    --navy:#26344C;
+    --navy-deep:#1B2738;
+    --navy-line:#3A4A66;
+    --teal:#2F6E62;
+    --teal-soft:#E3EEEB;
+    --amber:#B8772E;
+    --amber-soft:#F3E6D4;
+    --blue:#3A5F8A;
+    --blue-soft:#E2EAF2;
+    --grey:#8A8F99;
+    --grey-soft:#EBEAE6;
+    --rule:#D8D4C7;
+    --radius:10px;
+    --serif: "Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+    --mono: "SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--paper);}
+  body{
+    font-family:var(--sans);
+    color:var(--ink);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:26px 26px;
+    background-position:-1px -1px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important;}
+  }
+  button{font-family:inherit;cursor:pointer;}
+  textarea, input{font-family:inherit;}
+  :focus-visible{outline:2px solid var(--teal); outline-offset:2px;}
+
+  .boot{
+    padding:48px; text-align:center; color:var(--ink-faint); font-style:italic;
+  }
+
+  .app{ min-height:100%; }
+
+  /* ---------- Shell ---------- */
+  .shell{
+    display:flex;
+    min-height:600px;
+    max-width:1180px;
+    margin:0 auto;
+    background:var(--paper);
+    border:1px solid var(--rule);
+    border-radius:var(--radius);
+    overflow:hidden;
+    box-shadow:0 1px 0 rgba(0,0,0,0.02);
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width:268px;
+    flex:0 0 268px;
+    background:var(--navy-deep);
+    color:#EDEFF3;
+    display:flex;
+    flex-direction:column;
+  }
+  .brand{
+    padding:20px 18px 14px;
+    border-bottom:1px solid var(--navy-line);
+  }
+  .brand-mark{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.12em;
+    color:#9FB0C9;
+    text-transform:uppercase;
+  }
+  .brand-title{
+    font-family:var(--serif);
+    font-size:21px;
+    line-height:1.25;
+    margin-top:4px;
+    color:#fff;
+  }
+  .nav-list{
+    list-style:none; margin:0; padding:10px 10px 14px;
+    overflow-y:auto;
+    flex:1;
+  }
+  .nav-item{
+    width:100%;
+    display:flex; align-items:center; gap:10px;
+    background:transparent; border:1px solid transparent; color:#D7DCE6;
+    text-align:left; padding:9px 10px; border-radius:8px; margin-bottom:3px;
+    font-size:13.5px;
+  }
+  .nav-item:hover{background:rgba(255,255,255,0.06);}
+  .nav-item.active{background:#fff; color:var(--navy-deep); font-weight:600;}
+  .nav-code{
+    font-family:var(--mono); font-size:10.5px; letter-spacing:.02em;
+    background:rgba(255,255,255,0.12); color:#C9D3E2; padding:2px 6px; border-radius:5px;
+    flex:0 0 auto;
+  }
+  .nav-item.active .nav-code{background:var(--teal); color:#fff;}
+  .nav-label{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .nav-ring{
+    flex:0 0 auto; width:26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:9.5px; color:#fff;
+    background:conic-gradient(var(--teal) calc(var(--pct,0)*1%), rgba(255,255,255,0.15) 0);
+  }
+  .nav-ring span{ background:var(--navy-deep); border-radius:50%; width:18px; height:18px; display:flex; align-items:center; justify-content:center;}
+  .nav-item.active .nav-ring span{ background:#fff; color:var(--navy-deep);}
+
+  .sidebar-foot{
+    padding:12px 16px 16px;
+    border-top:1px solid var(--navy-line);
+    font-size:11.5px; color:#9FB0C9;
+  }
+  .sidebar-foot button{
+    background:none; border:none; color:#C9D3E2; text-decoration:underline;
+    font-size:11.5px; padding:0; margin-top:6px;
+  }
+
+  /* ---------- Main ---------- */
+  .main{ flex:1; min-width:0; display:flex; flex-direction:column; background:var(--paper);}
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:16px 24px; border-bottom:1px solid var(--rule); flex-wrap:wrap;
+  }
+  .topbar-title{ font-family:var(--serif); font-size:22px; color:var(--ink); }
+  .topbar-sub{ font-family:var(--mono); font-size:11px; color:var(--ink-faint); margin-top:2px; letter-spacing:.03em;}
+  .countdown{
+    display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--ink-soft);
+  }
+  .countdown input[type=date]{
+    border:1px solid var(--rule); border-radius:6px; padding:4px 6px; font-size:12.5px; color:var(--ink);
+    background:#fff;
+  }
+  .countdown .badge{
+    font-family:var(--mono); font-size:11px; background:var(--amber-soft); color:var(--amber);
+    padding:3px 8px; border-radius:6px; white-space:nowrap;
+  }
+
+  .content{ padding:22px 24px 40px; overflow-y:auto; }
+  .storage-warning{
+    background:var(--amber-soft); color:var(--amber); border:1px solid var(--amber);
+    border-radius:8px; padding:10px 14px; font-size:12.5px; margin-bottom:16px;
+  }
+
+  /* ---------- Dashboard ---------- */
+  .dash-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:10px;}
+  .dash-stat{ font-family:var(--mono); font-size:12px; color:var(--ink-soft);}
+  .search{
+    border:1px solid var(--rule); border-radius:8px; padding:7px 11px; font-size:13px;
+    width:230px; background:#fff; color:var(--ink);
+  }
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:14px;
+  }
+  .pcard{
+    background:#fff; border:1px solid var(--rule); border-radius:var(--radius); padding:14px 15px;
+    text-align:left; cursor:pointer; transition:box-shadow .15s, transform .15s;
+  }
+  .pcard:hover{ box-shadow:0 4px 14px rgba(38,52,76,0.10); transform:translateY(-1px); }
+  .pcard-top{ display:flex; align-items:center; justify-content:space-between; }
+  .pcard-code{ font-family:var(--mono); font-size:11.5px; color:#fff; background:var(--navy); padding:2px 7px; border-radius:5px;}
+  .pcard-grp{ font-family:var(--mono); font-size:10.5px; color:var(--ink-faint); }
+  .pcard-title{ font-family:var(--serif); font-size:16px; margin-top:9px; color:var(--ink); line-height:1.3;}
+  .pcard-bar{ height:6px; border-radius:4px; background:var(--grey-soft); margin-top:12px; overflow:hidden;}
+  .pcard-bar i{ display:block; height:100%; background:var(--teal); border-radius:4px; }
+  .pcard-foot{ display:flex; justify-content:space-between; margin-top:7px; font-size:11px; color:var(--ink-faint); }
+
+  .backup-card{
+    margin-top:22px; background:#fff; border:1px solid var(--rule); border-radius:var(--radius);
+    padding:16px 18px;
+  }
+  .backup-title{ font-family:var(--serif); font-size:15px; color:var(--ink); margin-bottom:6px; }
+  .backup-desc{ font-size:12.5px; color:var(--ink-soft); line-height:1.5; margin:0 0 12px; max-width:640px; }
+  .backup-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+  .backup-btn{
+    border:1px solid var(--navy); color:var(--navy); background:#fff; border-radius:8px;
+    padding:9px 16px; font-size:12.5px; font-weight:600; min-height:40px; touch-action:manipulation;
+  }
+  .backup-btn:hover{ background:var(--blue-soft); }
+  .backup-btn-primary{ background:var(--navy); color:#fff; }
+  .backup-btn-primary:hover{ background:var(--navy-deep); }
+  .backup-installed{ margin:10px 0 0; font-size:12.5px; color:var(--teal); font-weight:600; }
+
+  /* ---------- Paper view ---------- */
+  .module-card{
+    background:var(--paper-deep); border:1px solid var(--rule); border-radius:var(--radius);
+    margin-bottom:14px; overflow:hidden;
+    border-left:4px solid var(--grey);
+  }
+  .module-card[data-status="studying"]{ border-left-color:var(--amber); }
+  .module-card[data-status="revised"]{ border-left-color:var(--blue); }
+  .module-card[data-status="confident"]{ border-left-color:var(--teal); }
+
+  .module-head{
+    display:flex; align-items:center; gap:12px; padding:13px 16px; background:#fff;
+    flex-wrap:wrap;
+  }
+  .module-tag{
+    font-family:var(--mono); font-size:12px; color:#fff; background:var(--navy);
+    width:30px; height:30px; border-radius:6px; display:flex; align-items:center; justify-content:center;
+    flex:0 0 auto;
+  }
+  .module-title{ font-weight:600; font-size:14.5px; flex:1; min-width:160px; }
+  .status-pill{
+    font-family:var(--mono); font-size:11px; padding:4px 10px; border-radius:14px; border:1px solid transparent;
+    background:var(--grey-soft); color:var(--ink-soft);
+  }
+  .status-pill[data-status="studying"]{ background:var(--amber-soft); color:var(--amber);}
+  .status-pill[data-status="revised"]{ background:var(--blue-soft); color:var(--blue);}
+  .status-pill[data-status="confident"]{ background:var(--teal-soft); color:var(--teal);}
+
+  .module-body{ padding:14px 16px 16px; }
+  .field-label{ font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-faint); margin-bottom:5px; }
+  textarea.notes{
+    width:100%; min-height:90px; resize:vertical; border:1px solid var(--rule); border-radius:8px;
+    padding:10px 11px; font-size:13.5px; line-height:1.5; color:var(--ink);
+    background:
+      repeating-linear-gradient(white 0px, white 22px, #EFEDE3 23px);
+    background-color:#fff;
+  }
+  .save-flag{ font-size:11px; color:var(--teal); margin-left:8px; opacity:0; transition:opacity .2s; }
+  .save-flag.show{ opacity:1; }
+
+  .subsection{ margin-top:12px; border-top:1px solid var(--rule); padding-top:10px; }
+  .subsection-toggle{
+    cursor:pointer; font-size:13px; font-weight:600; color:var(--navy);
+    display:flex; align-items:center; gap:8px; background:none; border:none;
+    padding:10px 4px; width:100%; text-align:left; min-height:40px;
+    touch-action:manipulation; -webkit-tap-highlight-color:rgba(47,110,98,0.15);
+  }
+  .subsection-toggle:active{ background:rgba(47,110,98,0.08); border-radius:6px; }
+  .subsection-toggle:hover{ color:var(--navy-deep); }
+  .subsection-arrow{ font-size:10px; color:var(--ink-faint); display:inline-block; width:10px; }
+  .subsection-body{ margin-top:2px; }
+
+  .row-list{ margin-top:10px; display:flex; flex-direction:column; gap:7px; }
+  .row-item{
+    display:flex; align-items:flex-start; gap:8px; background:#fff; border:1px solid var(--rule);
+    border-radius:7px; padding:7px 9px; font-size:12.5px;
+  }
+  .row-item .row-main{ flex:1; min-width:0; }
+  .row-item .row-main b{ font-size:12.5px; }
+  .row-item .row-main a{ color:var(--blue); text-decoration:none; word-break:break-all; }
+  .row-item .row-meta{ color:var(--ink-faint); font-size:11px; margin-top:2px; }
+  .row-del{
+    background:none; border:none; color:var(--ink-faint); font-size:16px; line-height:1;
+    width:28px; height:28px; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+    border-radius:6px; touch-action:manipulation;
+  }
+  .row-del:hover{ color:#B33; }
+  .row-del:active{ background:rgba(179,51,51,0.1); }
+
+  .add-form{ margin-top:9px; display:flex; gap:6px; flex-wrap:wrap; }
+  .add-form input{
+    border:1px solid var(--rule); border-radius:6px; padding:8px 9px; font-size:13px; background:#fff;
+    flex:1 1 120px; min-width:100px; min-height:38px;
+  }
+  .add-form button{
+    background:var(--navy); color:#fff; border:none; border-radius:6px; padding:8px 14px; font-size:13px;
+    flex:0 0 auto; min-height:38px; touch-action:manipulation;
+  }
+  .add-form button:hover{ background:var(--navy-deep); }
+
+  .empty-row{ font-size:12px; color:var(--ink-faint); font-style:italic; }
+
+  .back-link{
+    background:none; border:none; color:var(--ink-soft); font-size:12.5px; margin-bottom:14px;
+    display:flex; align-items:center; gap:5px; padding:0;
+  }
+  .back-link:hover{ color:var(--navy); }
+
+  .toast{
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+    background:var(--navy-deep); color:#fff; padding:9px 16px; border-radius:8px; font-size:12.5px;
+    opacity:0; pointer-events:none; transition:opacity .25s;
+    z-index:50;
+  }
+  .toast.show{ opacity:1; }
+
+  @media (max-width: 760px){
+    .shell{ flex-direction:column; border-radius:0; max-width:100%; min-height:100vh; }
+    .sidebar{ width:100%; flex:0 0 auto; flex-direction:row; }
+    .brand{ display:none; }
+    .nav-list{ display:flex; gap:6px; overflow-x:auto; padding:10px; flex:1; -webkit-overflow-scrolling:touch; }
+    .nav-item{ flex:0 0 auto; margin-bottom:0; min-height:44px; touch-action:manipulation; }
+    .nav-label{ display:none; }
+    .sidebar-foot{ display:none; }
+    .content{ padding:14px; }
+    .topbar{ padding:12px 14px; }
+    .topbar-title{ font-size:19px; }
+    .module-head{ padding:12px 14px; }
+    .module-body{ padding:12px 14px 14px; }
+    .countdown input[type=date]{ min-height:36px; }
+    .status-pill{ min-height:32px; }
+    .back-link{ min-height:40px; padding:6px 0; }
+    .pcard{ padding:14px; }
+  }
+  @media (hover: none){
+    .pcard:hover, .nav-item:hover, .subsection-toggle:hover{ transform:none; box-shadow:none; }
+  }
+</style>
+</head>
+<body>
+<div id="app" class="app">
+  <div class="boot" id="boot">Opening dossier…</div>
+</div>
+
+<script>
+(function(){
+  const PAPERS = [
+    { code:"20PHY02", group:"Group 1", title:"Classical Mechanics & Statistical Mechanics", modules:[
+      "Newtonian Mechanics & Lagrangian Formulation",
+      "Hamiltonian Formalism, Relativistic & Continuum Mechanics",
+      "Statistical Ensembles (Microcanonical / Canonical / Grand Canonical)",
+      "Bose-Einstein, Fermi-Dirac & Maxwell-Boltzmann Distributions",
+      "Thermodynamics"
+    ]},
+    { code:"20PHY04", group:"Group 2", title:"Solid State Physics & X-Ray Crystallography", modules:[
+      "Crystal Structure & Crystal Binding",
+      "Lattice Vibrations, Energy Bands & Defects",
+      "Semiconductors & Superconductors",
+      "X-Ray Diffraction & Crystallography Methods",
+      "Intensity Data, Structure Solution & Refinement"
+    ]},
+    { code:"20PHY05", group:"Group 3", title:"Nuclear Physics & Elementary Particles", modules:[
+      "Properties of the Nucleus & Nuclear Forces",
+      "Nuclear Reactions & Nuclear Models",
+      "Nuclear Decays (Alpha / Beta / Gamma)",
+      "Radiation Interaction, Fission & Fusion",
+      "Fundamental Interactions & Elementary Particles"
+    ]},
+    { code:"20PHY07", group:"Group 4", title:"Nano Science and Nanotechnology", modules:[
+      "Introduction & Synthesis of Nanomaterials",
+      "Structural Characterization Techniques",
+      "Spectroscopic & Electrical Characterization",
+      "Carbon & Inorganic Nanostructures",
+      "Nanotechnology & Society"
+    ]},
+    { code:"20PHY12", group:"Group 6", title:"Electronics and Instrumentation", modules:[
+      "Analog ICs & Applications",
+      "Digital ICs & Microprocessors",
+      "Transducers",
+      "Thermoelectric Transducers & Signal Conditioning",
+      "Physical Methods of Analysis"
+    ]},
+    { code:"RPE", group:"Group 0", title:"Research and Publication Ethics", modules:[
+      "Philosophy of Science & Ethics",
+      "Research Integrity & Misconduct",
+      "Publication Ethics & Predatory Journals",
+      "Publication Tools & Open Access",
+      "Research Metrics & Citation Databases"
+    ]},
+    { code:"RM", group:"Additional", title:"Research Methodology and IPR", modules:[
+      "Research Types & Process",
+      "Literature Review & Research Design",
+      "Sampling & Measurement",
+      "Hypothesis Testing",
+      "Report Writing & Intellectual Property"
+    ]}
+  ];
+
+  const STATUS_ORDER = ["not-started","studying","revised","confident"];
+  const STATUS_LABEL = { "not-started":"Not started", "studying":"Studying", "revised":"Revised", "confident":"Confident" };
+  const STATUS_WEIGHT = { "not-started":0, "studying":0.34, "revised":0.67, "confident":1 };
+
+  // Starter references seeded once into a paper's first module, the very first time
+  // that paper is opened (never re-applied once the scholar has saved anything for it).
+  const SEED_V1 = {
+    "20PHY02": [
+      { moduleIndex:0, label:"Goldstein, Poole & Safko \u2013 Classical Mechanics (core text, Modules 1\u20132)" },
+      { moduleIndex:0, label:"Palash B. Pal \u2013 An Introductory Course of Statistical Mechanics (core text, Modules 3\u20135)" }
+    ],
+    "20PHY04": [
+      { moduleIndex:0, label:"Kittel \u2013 Introduction to Solid State Physics (core text, Modules 1\u20133)" },
+      { moduleIndex:0, label:"Woolfson \u2013 An Introduction to X-ray Crystallography (core text, Modules 4\u20135)" }
+    ],
+    "20PHY05": [
+      { moduleIndex:0, label:"Burcham & Jobes \u2013 Nuclear and Particle Physics (core text)" },
+      { moduleIndex:0, label:"S.B. Patel \u2013 Nuclear Physics: An Introduction (core text)" }
+    ],
+    "20PHY07": [
+      { moduleIndex:0, label:"T. Pradeep \u2013 Nano: The Essentials (core text)" },
+      { moduleIndex:0, label:"Kulkarni \u2013 Nanotechnology: Principles and Practices (core text)" }
+    ],
+    "20PHY12": [
+      { moduleIndex:0, label:"H.S. Kalsi \u2013 Electronic Instrumentation (core text, Modules 1\u20134)" },
+      { moduleIndex:0, label:"Gaonkar \u2013 Microprocessor Architecture, Programming & Applications (Module 2)" }
+    ],
+    "RPE": [
+      { moduleIndex:0, label:"UGC RPE syllabus \u2013 6 standard units (philosophy of science, research integrity, publication & predatory-journal ethics)" }
+    ],
+    "RM": [
+      { moduleIndex:0, label:"NPTEL \u2013 Research Methodology in Natural Sciences (Prof. Soumitro Banerjee, IISER Kolkata)", url:"https://nptel.ac.in/courses/127106227" }
+    ]
+  };
+
+  // Second wave of starter references: the official VTU syllabus PDF (verified directly
+  // from vtu.ac.in) plus one matching free NPTEL video course per paper (verified course
+  // pages, stable nptel.ac.in/courses/<id> links). Applied once per paper on top of SEED_V1,
+  // for scholars who already opened a paper before this set existed.
+  const VTU_SYLLABUS = { label:"VTU PhD Basic Science Syllabus 2020 \u2013 official PDF (covers all Physics groups)", url:"https://vtu.ac.in/pdf/phd/syllabus2020/bs.pdf" };
+  const SEED_V2 = {
+    "20PHY02": [
+      { moduleIndex:0, ...VTU_SYLLABUS },
+      { moduleIndex:0, label:"NPTEL \u2013 Classical Mechanics: Newtonian to Lagrangian Formulation (IIT Kharagpur)", url:"https://nptel.ac.in/courses/115105098" },
+      { moduleIndex:0, label:"NPTEL \u2013 Statistical Mechanics (IIT Madras)", url:"https://nptel.ac.in/courses/115106111" }
+    ],
+    "20PHY04": [
+      { moduleIndex:0, ...VTU_SYLLABUS },
+      { moduleIndex:0, label:"NPTEL \u2013 Solid State Physics (IISER Bhopal)", url:"https://nptel.ac.in/courses/115106127" }
+    ],
+    "20PHY05": [
+      { moduleIndex:0, ...VTU_SYLLABUS },
+      { moduleIndex:0, label:"NPTEL \u2013 Nuclear and Particle Physics (IIT Guwahati)", url:"https://nptel.ac.in/courses/115103101" }
+    ],
+    "20PHY07": [
+      { moduleIndex:0, ...VTU_SYLLABUS },
+      { moduleIndex:0, label:"NPTEL \u2013 Nanotechnology, Science and Applications (IIT Madras)", url:"https://nptel.ac.in/courses/113106093" }
+    ],
+    "20PHY12": [
+      { moduleIndex:0, ...VTU_SYLLABUS },
+      { moduleIndex:0, label:"NPTEL \u2013 Transducers for Instrumentation (IIT Delhi)", url:"https://nptel.ac.in/courses/108102191" }
+    ]
+  };
+
+  // Third wave: analysis of the scholar's own uploaded 20PHY02 question papers
+  // (Dec-2022, Aug/Sep-2023, Apr/May-2024, Nov/Dec-2024 \u2014 a duplicate Apr/May-2024
+  // upload and one empty file were excluded). Logged per module as question-paper
+  // entries, plus a one-time "high-yield topics" note seeded only into empty notes fields.
+  const SEED_V3_PAPERS = {
+    "20PHY02": [
+      { moduleIndex:0, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Conservation laws + Kepler's 3 laws (T\u00b2\u221da\u00b3 proof) | OR: D'Alembert's principle \u2192 Lagrangian eqns" },
+      { moduleIndex:0, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"N-particle system & momentum conservation + D'Alembert (virtual work) | OR: Rutherford scattering + Kepler's laws + Lagrangian applications" },
+      { moduleIndex:0, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Conservation theorem (linear momentum) + D'Alembert's principle | OR: Lagrangian eqns + Kepler's laws" },
+      { moduleIndex:0, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Conservation theorem (energy) + generalized coords/D'Alembert | OR: Lagrangian eqn from D'Alembert + Kepler's 1st law" },
+
+      { moduleIndex:1, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Four-vectors/velocity/momentum/acceleration | OR: Lorentz covariant eqn of motion + Poisson bracket invariance" },
+      { moduleIndex:1, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Hamilton-Jacobi eqn + Poisson bracket invariance | OR: Continuum mechanics & continuity eqn + four-dim formulation" },
+      { moduleIndex:1, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Hamilton-Jacobi eqn + Lorentz covariant form | OR: Four-dim formulation/four-vectors + Poisson brackets & canonical eqns" },
+      { moduleIndex:1, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Hamilton's eqn (variational principle) + canonical transformation/generating function | OR: Hamilton-Jacobi eqn + Poisson bracket formulation" },
+
+      { moduleIndex:2, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Canonical/grand canonical/microcanonical distinction + Brownian motion/Langevin | OR: Microcanonical distribution (two-level systems) + Gibbs paradox" },
+      { moduleIndex:2, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Gibbs paradox + Johnson noise | OR: Partition function & ideal gas free energy + Langevin's eqn" },
+      { moduleIndex:2, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Gibbs paradox + equipartition/virial theorems | OR: Microcanonical distribution (two-level systems) + random walk/Johnson noise" },
+      { moduleIndex:2, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Gibbs paradox + random walk/Brownian motion | OR: Fluctuations in ensembles + Fokker-Planck equation" },
+
+      { moduleIndex:3, year:"Dec-2022", source:"VTU PhD coursework exam", note:"BE distribution derivation + FD statistics | OR: Distinguish BE/FD/MB + numerical (Fermi level problem)" },
+      { moduleIndex:3, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Boltzmann eqn (w/wo collisions) + Fermi factor numerical | OR: MB distribution derivation + BE & FD in microcanonical ensemble" },
+      { moduleIndex:3, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"FD distribution derivation + MB distribution | OR: Boltzmann eqn derivation + BE distribution" },
+      { moduleIndex:3, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"BE statistics & distribution law + FD statistics | OR: FD/MB/BE comparison + fluctuation quantities & fractional fluctuation" },
+
+      { moduleIndex:4, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Basic postulates + microstates/macrostates (quantum) | OR: Microstates/macrostates (classical) + Gibbs-Duhem relation" },
+      { moduleIndex:4, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Maxwell's relations (Helmholtz & Gibbs functions) + Gibbs-Duhem | OR: Intensive/extensive quantities + potentials in magnetic field" },
+      { moduleIndex:4, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Euler & Gibbs-Duhem relations + Maxwell relations from potentials | OR: Basic postulates + entropic formulation" },
+      { moduleIndex:4, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Basic postulates + intensive/extensive variables | OR: Gibbs-Duhem relation + Maxwell's relations" }
+    ]
+  };
+  const SEED_V3_NOTES = {
+    "20PHY02": [
+      "High-yield (asked in all 4 papers, 2022\u201324): D'Alembert's principle, conservation theorems, Kepler's laws. Frequently paired: Lagrangian equations of motion (3/4). Less common: Rutherford scattering (1/4).",
+      "High-yield: Poisson brackets (asked every sitting, 4/4), Hamilton-Jacobi equation (3/4), four-vector/four-dimensional formulation (3/4). Less common: continuum mechanics (1/4).",
+      "High-yield: Gibbs paradox (asked every single sitting, 4/4) \u2014 know this cold. Also recurring: Brownian motion/random walk/Langevin (3/4), Johnson noise (2/4), microcanonical distribution for two-level systems (2/4).",
+      "High-yield: Fermi-Dirac and Bose-Einstein distributions asked every sitting (4/4) \u2014 know both derivations. Maxwell-Boltzmann and distinguishing all three appear in 3/4. Numerical problems (Fermi level/Fermi factor) showed up twice \u2014 practice these, not just theory.",
+      "High-yield: Gibbs-Duhem relation asked every single sitting (4/4) \u2014 derive it cold. Maxwell's thermodynamic relations and basic postulates each appear in 3/4. Intensive/extensive variables recur often too."
+    ]
+  };
+
+  // Fourth wave: analysis of uploaded question papers for the remaining papers.
+  // 20PHY12 (Electronics & Instrumentation): Dec-2022, Aug/Sep-2023, Apr/May-2024, Nov/Dec-2024
+  //   (each was uploaded 3x identically; duplicates excluded, 4 distinct sittings used).
+  // 20PHY04 (Solid State Physics & X-Ray Crystallography): Dec-2022, Aug/Sep-2023, Nov/Dec-2024.
+  // RPE: Dec-2022, Apr/May-2024, Nov/Dec-2024.
+  // RM (Research Methodology and IPR): Aug/Sep-2023 only \u2014 one sitting, so logged as
+  //   reference content rather than a frequency/"high-yield" claim.
+  const SEED_V4_PAPERS = {
+    "20PHY12": [
+      { moduleIndex:0, year:"Dec-2022", source:"VTU PhD coursework exam", note:"OP-AMP characteristics + circuit analysis (Vout numerical) | OR: Schmitt trigger comparator + OP-AMP multivibrator + numerical" },
+      { moduleIndex:0, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Op-amp as inverting/non-inverting amp + RC oscillator + comparator | OR: Op-amp as adder/subtractor + multivibrator + Schmitt trigger" },
+      { moduleIndex:0, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Wein bridge + RC oscillator + Schmitt trigger construction | OR: Adder/subtractor + V-to-I and I-to-V converters" },
+      { moduleIndex:0, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Wein bridge oscillator + op-amp differentiator | OR: Non-inverting amp closed-loop gain derivation + astable multivibrator" },
+
+      { moduleIndex:1, year:"Dec-2022", source:"VTU PhD coursework exam", note:"4:1 multiplexer + J-K flip-flop + 8085 architecture | OR: PROM vs EPROM + SISO shift register + 2-bit async counter" },
+      { moduleIndex:1, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Encoder/decoder + sync/async counters + binary adder | OR: microprocessor architecture + flip-flop types + PROM/EPROM" },
+      { moduleIndex:1, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Encoder + J-K/S-R flip-flops | OR: 8085 architecture + ROM/PROM/EPROM + De Morgan's theorem" },
+      { moduleIndex:1, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"SISO shift register + encoder/decoder | OR: ROM/PROM/EPROM + J-K flip-flop" },
+
+      { moduleIndex:2, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Active/passive transducers + thermocouples | OR: LVDT + signal conditioning" },
+      { moduleIndex:2, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"LVDT + semiconductor strain gauge + transducer types | OR: resistance wire gauge + piezoelectric transducer" },
+      { moduleIndex:2, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"LVDT + resistance/semiconductor gauge | OR: platinum resistance thermometer vs thermistor + variable reluctance transducer" },
+      { moduleIndex:2, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Resistance wire gauge + platinum resistance thermometer | OR: LVDT + piezoelectric transducer" },
+
+      { moduleIndex:3, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Instrumentation amplifier (OP-AMP based) | OR: photoelectric transducers (technical-report style)" },
+      { moduleIndex:3, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Photoconductive cell + thermocouple + photomultiplier tube | OR: RTD (2-wire/3-wire) + photodiode/phototransistor" },
+      { moduleIndex:3, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Piezoelectric transducer + RTD | OR: Photovoltaic cell/phototransistor + photoconductive cell/photodiode" },
+      { moduleIndex:3, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Photodiode/phototransistor + signal conditioning needs/methods | OR: Photomultiplier tube + RTD (2-wire/3-wire)" },
+
+      { moduleIndex:4, year:"Dec-2022", source:"VTU PhD coursework exam", note:"SEM + TEM | OR: DTA+DSC+TGA consolidated note + pirani gauge" },
+      { moduleIndex:4, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"SEM + ESR spectrometer + DTA theory | OR: NMR spectrometer + TEM + TGA" },
+      { moduleIndex:4, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Vacuum technique (Pirani+Penning gauges) + DTA | OR: NMR spectrometer + STEM" },
+      { moduleIndex:4, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"DSC + SEM | OR: NMR spectrometer + Pirani/Penning gauges" }
+    ],
+    "20PHY04": [
+      { moduleIndex:0, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Lattice/primitive/unit cell + 7 crystal systems + symmetry elements | OR: binding energy (NaCl) + Born-Haber cycle + bonding types" },
+      { moduleIndex:0, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Bravais lattice + 7 crystal systems + packing factor (SC/BCC/FCC) | OR: symmetry elements in cube + Madelung constant derivation" },
+      { moduleIndex:0, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Bravais lattice + packing fraction (BCC/FCC) + Miller plane drawing | OR: primitive vs unit cell + diamond structure + cohesive energy numerical" },
+
+      { moduleIndex:1, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Kronig-Penney model + Fermi energy/density of states | OR: dispersion relation (1D lattice, Brillouin zone) + point defects" },
+      { moduleIndex:1, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Electrical conductivity (free electron theory) + line/point defects | OR: free electron model + FD distribution + Kronig-Penney model" },
+      { moduleIndex:1, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Point/line/surface imperfections + density of states & Kronig-Penney + vacancy-ratio numerical | OR: FD distribution + lattice vibration vs continuous string + Fermi velocity numerical" },
+
+      { moduleIndex:2, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Intrinsic semiconductor carrier density + Hall effect/voltage measurement | OR: superconductor basics (zero resistance, critical field) + Type I/II + thermal properties" },
+      { moduleIndex:2, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Semiconductor types + intrinsic conductivity + Hall effect/four-probe method | OR: zero resistance/Meissner effect/critical field + superconductor types" },
+      { moduleIndex:2, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Meissner effect + superconductor types + London equation + critical-field numerical | OR: Hall effect derivation + carrier concentration numerical" },
+
+      { moduleIndex:3, year:"Dec-2022", source:"VTU PhD coursework exam", note:"X-ray production & limitations + reciprocal lattice + absorption edges | OR: atomic scattering factor + Laue's experiment/Bragg's law + powder method" },
+      { moduleIndex:3, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Reciprocal lattice + Bragg's law + powder XRD method | OR: rotating crystal method + Laue method" },
+      { moduleIndex:3, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"X-ray production theory + interplanar spacing (Miller indices) + wavelength numerical | OR: neutron diffraction + reciprocal lattice + powder method" },
+
+      { moduleIndex:4, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Intensity data collection + factors affecting X-ray intensity | OR: electron density via Fourier techniques + Patterson function" },
+      { moduleIndex:4, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Single crystal diffractometer method + anomalous scattering | OR: bond length/angle + standard deviation/averaging" },
+      { moduleIndex:4, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Patterson function + anomalous scattering/Fourier method | OR: primary extinction effect + heavy atom method" }
+    ],
+    "RPE": [
+      { moduleIndex:0, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Philosophy definition/nature + axiology/metaphysics/ethics/logic/political philosophy | OR: philosophical objectives behind research + moral/meta/normative/applied ethics" },
+      { moduleIndex:0, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Philosophical objectives behind research + moral/meta/normative/applied ethics | OR: philosophy definition/nature + moral judgment & ethical reaction" },
+      { moduleIndex:0, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Philosophy & its branches + elements of moral judgment | OR: philosophy as belief system (discuss) + ethics as science of morality (3 factors)" },
+
+      { moduleIndex:1, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Intellectual honesty + publication misconduct/complaints/appeals + salami publication | OR: scientific misconduct & causes + plagiarism (6 reasons) + redundant publications" },
+      { moduleIndex:1, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Intellectual honesty + plagiarism (6 reasons) + redundant publications | OR: falsification/fabrication/plagiarism + scientific misconduct & causes + unethical-behaviour factors" },
+      { moduleIndex:1, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Ethical norms importance + research vs publication ethics + integrity concepts | OR: principles/objectives of research ethics + integrity/honesty/trust" },
+
+      { moduleIndex:2, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Publication ethics & violations + avoiding predatory publishers + complaints/data reproducibility/ethical oversight" },
+      { moduleIndex:2, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Conflict of interest (financial/non-financial) + authorship/peer review/post-pub corrections | OR: identifying COI + misconduct allegation/authorship/data reproducibility/ethical oversight" },
+      { moduleIndex:2, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Academic community's role vs predatory publication + misconduct constituents | OR: publication ethics definition/importance + unethical-behaviour problems" },
+
+      { moduleIndex:3, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Database Romeo (copyright/self-archiving) + open access journal traits + predatory-publication complaints | OR: open access vs hybrid journals + URKUND/TURNITIN + journal finder tools" },
+      { moduleIndex:3, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Predatory-publication complaints + plagiarism software's role | OR: open access journal traits + plagiarism definition & URKUND/TURNITIN" },
+      { moduleIndex:3, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Journal finder tool qualities + plagiarism-detection software | OR: journal finder procedure + predatory-publication identification software" },
+
+      { moduleIndex:4, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Cite score vs impact factor + G-index | OR: measuring journal impact factor + i10-index" },
+      { moduleIndex:4, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Cite score vs impact factor + i10-index | OR: citation database/analysis + SJR/SNIP" },
+      { moduleIndex:4, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Indexing-database benefits + tools for assessing research quality/impact | OR: measuring publication impact + citation databases" }
+    ],
+    "RM": [
+      { moduleIndex:0, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"What is research & types + research process | OR: research problem & techniques + objectives/criteria of good research" },
+      { moduleIndex:1, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Literature review steps + research design concepts | OR: informal experimental designs + research design categories" },
+      { moduleIndex:2, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Sampling/non-sampling errors + measurement scales | OR: non-comparative scaling + primary data collection methods" },
+      { moduleIndex:3, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Hypothesis testing (flow diagram, null/alt hypothesis) + testing procedure | OR: chi-square goodness-of-fit + die-throw numerical" },
+      { moduleIndex:4, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Interpretation & research report layout + report-writing steps | OR: IP & 4 Indian acts + copyright/patent/trademark/GI" }
+    ]
+  };
+  const SEED_V4_NOTES = {
+    "20PHY12": [
+      "High-yield: op-amp fundamentals (adder, subtractor, inverting/non-inverting) asked every sitting (4/4). Multivibrators and Schmitt trigger each appear in 3/4. Oscillators (RC, Wein bridge) in 3/4. One sitting included Vout circuit-analysis numericals \u2014 don't skip practicing those.",
+      "High-yield: flip-flops (J-K/S-R/D) asked every sitting (4/4). Encoder/decoder, ROM/PROM/EPROM, and 8085 architecture each appear in 3/4. Counters/shift registers also recur often.",
+      "High-yield: LVDT asked in every single sitting (4/4) \u2014 know construction, working and advantages/disadvantages cold. Resistance/strain gauges in 3/4; piezoelectric transducer and platinum resistance thermometer each in 2/4.",
+      "High-yield: RTD and photodiode/phototransistor each appear in 3/4. Signal conditioning, photoconductive cells, and photomultiplier tubes each recur in 2/4.",
+      "High-yield: NMR spectrometer, SEM, and vacuum gauges (Pirani/Penning) each asked in 3/4. DTA/DSC/TGA recur in some combination in 3/4. TEM in 2/4."
+    ],
+    "20PHY04": [
+      "High-yield: Bravais lattice & the 7 crystal systems asked in every sitting (3/3). Packing fraction and ionic binding/cohesive energy each in 2/3, often paired with a short numerical \u2014 practice those calculations.",
+      "High-yield: Kronig-Penney model, point/line defects, and Fermi-Dirac distribution/density of states are each asked in every sitting (3/3). Free electron model recurs in 2/3.",
+      "High-yield: Hall effect, superconductor types/Meissner effect, and intrinsic semiconductor carrier concentration are each asked in every sitting (3/3) \u2014 this module is very predictable. Numericals appear in 2/3.",
+      "High-yield: reciprocal lattice, Bragg's law, and the powder method are each asked in every sitting (3/3). Laue's method and X-ray production recur in 2/3.",
+      "Recurring: Patterson function, anomalous scattering, and Fourier electron-density methods each appear in 2/3. Bond length/angle and heavy-atom method are less frequent (1/3) but still worth a pass."
+    ],
+    "RPE": [
+      "High-yield: philosophy of science (definition/nature/branches) and ethics (moral/meta/normative/applied) are asked in every sitting (3/3) \u2014 this module barely varies year to year.",
+      "High-yield: plagiarism (definition, reasons, types) and scientific/publication misconduct are asked in every sitting (3/3). Research integrity/intellectual honesty recurs in 2/3.",
+      "High-yield: publication misconduct in some form appears every sitting (3/3). Predatory publishers/journals recur in 2/3; conflict of interest appeared prominently in one full sitting (both alternative questions).",
+      "High-yield: plagiarism-detection software (URKUND/TURNITIN), journal finder tools, and predatory-publication identification are each asked in every sitting (3/3).",
+      "High-yield: citation databases appear in every sitting (3/3) in some form. Impact factor/cite-score comparisons and citation indices (i10, G-index) each recur in 2/3."
+    ],
+    "RM": [
+      "Only one sitting on file (Aug/Sep-2023): research definition/types + research process/problem/objectives. Log future papers here to build up a real pattern.",
+      "Only one sitting on file: literature review + research design (formal/informal, categories).",
+      "Only one sitting on file: sampling/measurement scales + primary data collection methods.",
+      "Only one sitting on file: hypothesis testing (incl. chi-square + a numerical) \u2014 worth practicing the die-throw-style problem.",
+      "Only one sitting on file: research report writing/interpretation + IP basics (copyright/patent/trademark/GI)."
+    ]
+  };
+
+  // Fifth wave: (a) first-ever question-paper analysis for 20PHY05 and 20PHY07
+  // (Dec-2022, Aug/Sep-2023, Apr/May-2024, Nov/Dec-2024 each), and (b) gap-fill sittings
+  // discovered for papers already analysed \u2014 RPE's missing Aug/Sep-2023, and Solid
+  // State Physics' missing Apr/May-2024. (Several files in this batch were exact
+  // byte-for-byte duplicates of papers already logged \u2014 those were skipped.)
+  const SEED_V5_PAPERS = {
+    "20PHY05": [
+      { moduleIndex:0, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Rutherford scattering (nuclear radius) + nucleon quantum numbers | OR: binding energy vs mass number + Yukawa's meson theory" },
+      { moduleIndex:0, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Nuclear constitution & Rutherford scattering + Yukawa's meson theory | OR: nuclear spin/moments/shape + non-central nature of nuclear forces" },
+      { moduleIndex:0, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Nuclear reaction & Rutherford scattering + mirror nuclei/electric quadrupole moment | OR: nuclear force nature + deuteron properties + square-well bound state" },
+      { moduleIndex:0, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Nucleus constitution/radius/Rutherford scattering | OR: nomenclature, spin, binding energy, non-central forces" },
+
+      { moduleIndex:1, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Conservation laws in nuclear reactions + Q-value | OR: shell model & magic numbers + liquid drop model" },
+      { moduleIndex:1, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Bohr's compound nucleus theory + liquid drop model | OR: shell model features + Q-value/exoergic/endoergic reactions" },
+      { moduleIndex:1, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Nuclear reaction types & conservation laws + cross-section/absorption probability | OR: liquid drop model + shell model predictions" },
+      { moduleIndex:1, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Bohr's compound nucleus theory | OR: shell model + liquid drop model" },
+
+      { moduleIndex:2, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Gamow's alpha-decay theory + neutrino hypothesis | OR: Fermi's beta-decay theory + gamma multipole transitions" },
+      { moduleIndex:2, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Gamow's alpha-decay theory + barrier penetration/half-life | OR: Fermi's beta-decay theory + neutrino hypothesis/gamma decay" },
+      { moduleIndex:2, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Gamow's alpha-decay theory + Pauli's neutrino hypothesis | OR: Fermi's beta-decay theory + gamma decay multipolarity" },
+      { moduleIndex:2, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Beta-decay experimental observations + neutrino hypothesis | OR: barrier penetration + Gamow's alpha-decay theory" },
+
+      { moduleIndex:3, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Photoelectric & Compton effect + GM counter | OR: four-factor formula (chain reaction) + controlled thermonuclear reactions" },
+      { moduleIndex:3, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"GM counter & scintillation detector | OR: charged-particle interaction with matter + fission/fusion notes" },
+      { moduleIndex:3, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Fission/fusion chain reaction + controlled reaction/reactor | OR: stopping power & GM counter + charged-particle interaction/scintillation detector" },
+      { moduleIndex:3, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Charged-particle interaction, ionization energy, stopping power, photoelectric effect | OR: nuclear fission process & control" },
+
+      { moduleIndex:4, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Basic interactions & characteristics + conservation laws in decay | OR: classification of elementary particles + quark model" },
+      { moduleIndex:4, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Quark model (detailed) + classification of elementary particles | OR: conservation laws in decay + basic interactions" },
+      { moduleIndex:4, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Classification & conservation laws | OR: quark model & hadron composition + interaction types" },
+      { moduleIndex:4, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Classification & conservation laws | OR: quark model description" }
+    ],
+    "20PHY07": [
+      { moduleIndex:0, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Quantum confinement + bottom-up/top-down synthesis | OR: ball-milling/sol-gel + CVD/arc-discharge methods" },
+      { moduleIndex:0, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Combustion synthesis + surface-to-volume ratio/quantum confinement + RF-plasma method | OR: sol-gel + MBE method + band theory" },
+      { moduleIndex:0, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Nanomaterial properties + synthesis types (top-down/bottom-up) | OR: combustion/sol-gel technique + surface-to-volume ratio/band theory" },
+      { moduleIndex:0, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Bottom-up/top-down approach + quantum confinement/band theory | OR: combustion & sol-gel synthesis + MBE method pros/cons" },
+
+      { moduleIndex:1, year:"Dec-2022", source:"VTU PhD coursework exam", note:"SEM + EDAX | OR: XPS + AFM" },
+      { moduleIndex:1, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"XPS + SPM principles + EDAX drawbacks | OR: AFM imaging modes + EPMA + STM application" },
+      { moduleIndex:1, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"WAXRD + AFM/STM | OR: SEM + XPS/EDAX" },
+      { moduleIndex:1, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"XPS + AFM advantages | OR: SEM applications + EDAX" },
+
+      { moduleIndex:2, year:"Dec-2022", source:"VTU PhD coursework exam", note:"FTIR + XRD characterization | OR: photoluminescence spectroscopy + Hall measurement theory" },
+      { moduleIndex:2, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"IR spectroscopy + Hall/capacitance measurement | OR: Raman spectroscopy + dielectric/ferroelectric measurement" },
+      { moduleIndex:2, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"UV-visible spectroscopy + Hall/I-V analysis | OR: Raman (photoluminescence) + FTIR" },
+      { moduleIndex:2, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"FTIR + dielectric/capacitance measurement | OR: Hall measurement theory + SQUID/ferroelectric measurement" },
+
+      { moduleIndex:3, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Carbon nanotubes + graphene (structure/properties/applications) | OR: fullerene + semiconductor nanostructure quantum confinement" },
+      { moduleIndex:3, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"CNT structure/electrical properties + graphene properties/applications | OR: fullerene properties + semiconductor nanostructure synthesis/bonding/DOS" },
+      { moduleIndex:3, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Carbon allotropes/graphene + quantum confinement in semiconductor nanostructure | OR: arc-discharge CNT synthesis + nanostructure fabrication techniques" },
+      { moduleIndex:3, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Carbon allotropes/CNT + fullerene synthesis/properties | OR: semiconductor quantum confinement + graphene properties/applications" },
+
+      { moduleIndex:4, year:"Dec-2022", source:"VTU PhD coursework exam", note:"Nanotech in agriculture & industrial manufacturing | OR: clean environment, national security, space exploration, medicine" },
+      { moduleIndex:4, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Sustainability (water, agriculture) + societal breakthroughs + industrial manufacturing | OR: scientific-understanding accomplishments + space/security + environment cleaning" },
+      { moduleIndex:4, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Industrial manufacturing (agriculture/energy/medicine) + societal implications | OR: space science/clean environment/national security/market" },
+      { moduleIndex:4, year:"Nov/Dec-2024", source:"VTU PhD coursework exam", note:"Space exploration/national security + agriculture/industrial manufacturing | OR: environment cleaning + scientific accomplishments + societal breakthroughs" }
+    ],
+    "RPE": [
+      { moduleIndex:0, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Philosophy nature/scope + philosophy & ethics concept | OR: ethics definition/moral philosophy + moral judgments & reactions in publication ethics" },
+      { moduleIndex:1, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Ethics' importance in science/research + intellectual honesty/research integrity | OR: scientific misconducts + selective reporting/data misrepresentation" },
+      { moduleIndex:2, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Publication ethics definition/importance + conflicts of interest | OR: authorship/contributorship ethics + predatory publishers/journals" },
+      { moduleIndex:3, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Open access publishing + copyright/self-archiving checker tools | OR: journal finder & suggestion tools" },
+      { moduleIndex:4, year:"Aug/Sep-2023", source:"VTU PhD coursework exam", note:"Role of databases in research/publication | OR: impact of research metrics" }
+    ],
+    "20PHY04": [
+      { moduleIndex:0, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Bravais lattice (7 systems) + crystal binding types + Born's lattice-energy theory | OR: point/space groups & symmetry + APF (BCC/PCC) + Madelung constant" },
+      { moduleIndex:1, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Lattice vibrations (monoatomic) + Kronig-Penney + phonon momentum | OR: grain boundary/stacking faults + Schottky/Frenkel defects + FD distribution/DOS/Fermi energy" },
+      { moduleIndex:2, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Semiconductor types + four-probe resistivity + superconductor zero resistance/Meissner effect | OR: Hall voltage derivation + superconductor thermodynamics/Type I & II" },
+      { moduleIndex:3, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Bragg's law & spacing formula + reciprocal lattice/Ewald's sphere | OR: Laue/powder/Weissenberg/Buerger precision methods (short notes)" },
+      { moduleIndex:4, year:"Apr/May-2024", source:"VTU PhD coursework exam", note:"Bond lengths/angles + heavy atom method + Patterson function/maps | OR: direct method of phase problem + cyclic Fourier refinement" }
+    ]
+  };
+  const SEED_V5_NOTES = {
+    "20PHY05": [
+      "High-yield: Rutherford scattering/nuclear radius and nuclear-force nature (Yukawa/non-central) are asked in every sitting (4/4). Nuclear moments (spin, magnetic dipole, quadrupole) recur in 3/4.",
+      "High-yield: liquid drop model and shell model are each asked in every sitting (4/4) in some form. Bohr's compound nucleus theory recurs in 2/4.",
+      "High-yield: Gamow's alpha-decay theory and the neutrino hypothesis are asked in every sitting (4/4) \u2014 know alpha decay cold. Fermi's beta-decay theory recurs in 3/4.",
+      "High-yield: the GM counter and fission/fusion (in some form) are each asked in every sitting (4/4). Charged-particle interaction with matter recurs in 3/4.",
+      "High-yield: the quark model and classification of elementary particles are each asked in every single sitting (4/4) \u2014 very predictable module. Conservation laws in particle decay recur in 3/4."
+    ],
+    "20PHY07": [
+      "High-yield: quantum confinement effect and the top-down/bottom-up synthesis framing are each asked in every sitting (4/4). Sol-gel method recurs in 3/4; band theory in 3/4.",
+      "High-yield: XPS and AFM (in some form) are each asked in every sitting (4/4). SEM and EDAX each recur in 3/4.",
+      "High-yield: FTIR and Hall measurement are each asked in every sitting (4/4). Dielectric/ferroelectric/capacitance measurement recurs in 3/4; Raman in 2/4.",
+      "High-yield: graphene, carbon nanotubes, and quantum confinement in semiconductor nanostructures are each asked in every single sitting (4/4) \u2014 this module is very predictable. Fullerenes recur in 3/4.",
+      "High-yield: industrial-manufacturing applications recur in every sitting (4/4), with the specific application area (agriculture/space/security/environment/medicine) rotating each time \u2014 know the breadth, not just one example."
+    ]
+  };
+  let DATA = {};       // code -> { modules: [...] }
+  let SETTINGS = { examDate:"" };
+  let ACTIVE = "dashboard";
+  let SEARCH = "";
+  let OPEN = {};        // tracks which <details> panels are expanded across re-renders
+  let DEFERRED_INSTALL = null;  // captured beforeinstallprompt event, if the browser offers one
+  let APP_INSTALLED = false;
+
+  const app = document.getElementById("app");
+
+  function emptyModule(){ return { status:"not-started", notes:"", resources:[], papers:[] }; }
+  function emptyPaperData(count){
+    const modules = [];
+    for(let i=0;i<count;i++) modules.push(emptyModule());
+    return { modules };
+  }
+  function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+  // Plain browser storage so this works identically as a claude.ai artifact,
+  // a downloaded file opened in any desktop browser, or on Android/tablets.
+  // Falls back to an in-memory store (lasts the session only) if localStorage
+  // is blocked, e.g. some restrictive private-browsing modes.
+  const LS_PREFIX = "vtu_coursework_planner:";
+  const memoryFallback = {};
+  let usingMemoryFallback = false;
+  function lsAvailable(){
+    try{
+      const t = "__t__"+Date.now();
+      localStorage.setItem(t, "1");
+      localStorage.removeItem(t);
+      return true;
+    }catch(e){ return false; }
+  }
+  if(!lsAvailable()){ usingMemoryFallback = true; }
+
+  async function safeGet(key){
+    try{
+      if(usingMemoryFallback) return (LS_PREFIX+key) in memoryFallback ? memoryFallback[LS_PREFIX+key] : null;
+      const v = localStorage.getItem(LS_PREFIX+key);
+      return v === null ? null : v;
+    }catch(e){ return null; }
+  }
+  async function safeSet(key, value){
+    try{
+      if(usingMemoryFallback){ memoryFallback[LS_PREFIX+key] = value; return true; }
+      localStorage.setItem(LS_PREFIX+key, value);
+      return true;
+    }catch(e){ return false; }
+  }
+  async function safeDelete(key){
+    try{
+      if(usingMemoryFallback){ delete memoryFallback[LS_PREFIX+key]; return; }
+      localStorage.removeItem(LS_PREFIX+key);
+    }catch(e){}
+  }
+
+  async function loadAll(){
+    const results = await Promise.all(PAPERS.map(p => safeGet("paper:"+p.code)));
+    const toSeedSave = [];
+    PAPERS.forEach((p, i) => {
+      let parsed = null;
+      const hadStoredData = !!results[i];
+      if(results[i]){
+        try{ parsed = JSON.parse(results[i]); }catch(e){ parsed = null; }
+      }
+      let needsSave = false;
+
+      if(!parsed || !Array.isArray(parsed.modules) || parsed.modules.length !== p.modules.length){
+        parsed = emptyPaperData(p.modules.length);
+        parsed.seedVersion = 0;
+        needsSave = true;
+      }
+      if(typeof parsed.seedVersion !== "number"){
+        // Data already existed before version-tracking was introduced, so the first
+        // wave of starter resources has necessarily already been through this paper.
+        parsed.seedVersion = hadStoredData ? 1 : 0;
+        needsSave = true;
+      }
+      if(parsed.seedVersion < 1){
+        const seeds = SEED_V1[p.code];
+        if(seeds) seeds.forEach(s => parsed.modules[s.moduleIndex].resources.push({ id: uid(), label: s.label, url: s.url || "" }));
+        parsed.seedVersion = 1;
+        needsSave = true;
+      }
+      if(parsed.seedVersion < 2){
+        const seeds2 = SEED_V2[p.code];
+        if(seeds2) seeds2.forEach(s => parsed.modules[s.moduleIndex].resources.push({ id: uid(), label: s.label, url: s.url || "" }));
+        parsed.seedVersion = 2;
+        needsSave = true;
+      }
+      if(parsed.seedVersion < 3){
+        const qp3 = SEED_V3_PAPERS[p.code];
+        if(qp3) qp3.forEach(s => parsed.modules[s.moduleIndex].papers.push({ id: uid(), year: s.year, source: s.source, note: s.note, url: s.url || "" }));
+        const notes3 = SEED_V3_NOTES[p.code];
+        if(notes3) notes3.forEach((text, idx) => { if(!parsed.modules[idx].notes){ parsed.modules[idx].notes = text; } });
+        parsed.seedVersion = 3;
+        needsSave = true;
+      }
+      if(parsed.seedVersion < 4){
+        const qp4 = SEED_V4_PAPERS[p.code];
+        if(qp4) qp4.forEach(s => parsed.modules[s.moduleIndex].papers.push({ id: uid(), year: s.year, source: s.source, note: s.note, url: s.url || "" }));
+        const notes4 = SEED_V4_NOTES[p.code];
+        if(notes4) notes4.forEach((text, idx) => { if(!parsed.modules[idx].notes){ parsed.modules[idx].notes = text; } });
+        parsed.seedVersion = 4;
+        needsSave = true;
+      }
+      if(parsed.seedVersion < 5){
+        const qp5 = SEED_V5_PAPERS[p.code];
+        if(qp5) qp5.forEach(s => parsed.modules[s.moduleIndex].papers.push({ id: uid(), year: s.year, source: s.source, note: s.note, url: s.url || "" }));
+        const notes5 = SEED_V5_NOTES[p.code];
+        if(notes5) notes5.forEach((text, idx) => { if(!parsed.modules[idx].notes){ parsed.modules[idx].notes = text; } });
+        parsed.seedVersion = 5;
+        needsSave = true;
+      }
+
+      DATA[p.code] = parsed;
+      if(needsSave) toSeedSave.push(p.code);
+    });
+    const s = await safeGet("settings");
+    if(s){ try{ SETTINGS = JSON.parse(s); }catch(e){ SETTINGS = { examDate:"" }; } }
+    // Persist any newly-seeded papers immediately so seeding never repeats / reappears
+    // later, even if the scholar deletes a starter entry afterward.
+    await Promise.all(toSeedSave.map(code => savePaper(code)));
+  }
+
+  async function savePaper(code){
+    await safeSet("paper:"+code, JSON.stringify(DATA[code]));
+  }
+  async function saveSettings(){
+    await safeSet("settings", JSON.stringify(SETTINGS));
+  }
+
+  function paperProgress(code){
+    const mods = DATA[code].modules;
+    const total = mods.reduce((s,m)=> s + STATUS_WEIGHT[m.status], 0);
+    return Math.round((total / mods.length) * 100);
+  }
+  function overallProgress(){
+    let sum = 0, n = 0;
+    PAPERS.forEach(p => { DATA[p.code].modules.forEach(m => { sum += STATUS_WEIGHT[m.status]; n++; }); });
+    return n ? Math.round((sum/n)*100) : 0;
+  }
+
+  function showToast(msg){
+    let t = document.getElementById("toast");
+    if(!t){
+      t = document.createElement("div");
+      t.id = "toast"; t.className = "toast";
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(()=> t.classList.remove("show"), 1800);
+  }
+
+  function daysUntil(dateStr){
+    if(!dateStr) return null;
+    const today = new Date(); today.setHours(0,0,0,0);
+    const d = new Date(dateStr + "T00:00:00");
+    return Math.round((d - today) / 86400000);
+  }
+
+  function escapeHtml(s){
+    return (s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  function render(){
+    const overall = overallProgress();
+    const countdown = daysUntil(SETTINGS.examDate);
+
+    let countdownHtml = '<input type="date" id="examDateInput" value="'+escapeHtml(SETTINGS.examDate||"")+'" aria-label="Exam date">';
+    if(countdown !== null){
+      const label = countdown > 0 ? countdown + " days left" : (countdown === 0 ? "Today" : "Exam date passed");
+      countdownHtml += '<span class="badge">'+label+'</span>';
+    }
+
+    let sidebarItems = '<button class="nav-item '+(ACTIVE==="dashboard"?"active":"")+'" data-nav="dashboard">'
+      + '<span class="nav-code">∑</span><span class="nav-label">Dashboard</span></button>';
+
+    PAPERS.forEach(p => {
+      const pct = paperProgress(p.code);
+      sidebarItems += '<button class="nav-item '+(ACTIVE===p.code?"active":"")+'" data-nav="'+p.code+'" style="--pct:'+pct+'">'
+        + '<span class="nav-code">'+p.code+'</span>'
+        + '<span class="nav-label">'+escapeHtml(p.title)+'</span>'
+        + '<span class="nav-ring"><span>'+pct+'</span></span>'
+        + '</button>';
+    });
+
+    let mainHtml = "";
+    if(ACTIVE === "dashboard"){
+      mainHtml = renderDashboard(overall);
+    }else{
+      mainHtml = renderPaper(ACTIVE);
+    }
+
+    app.innerHTML =
+      '<div class="shell">'
+      +  '<aside class="sidebar">'
+      +    '<div class="brand"><div class="brand-mark">VTU · Ph.D. Coursework</div><div class="brand-title">Coursework Dossier</div></div>'
+      +    '<nav class="nav-list">'+sidebarItems+'</nav>'
+      +    '<div class="sidebar-foot">Saved on this device/browser.'
+      +      '<button id="exportBtn">Copy all notes</button>'
+      +      ' · <button id="clearBtn">Clear all data</button>'
+      +    '</div>'
+      +  '</aside>'
+      +  '<main class="main">'
+      +    '<div class="topbar">'
+      +      '<div><div class="topbar-title">'+ (ACTIVE==="dashboard" ? "Overview" : escapeHtml(PAPERS.find(p=>p.code===ACTIVE).title)) +'</div>'
+      +      '<div class="topbar-sub">'+ (ACTIVE==="dashboard" ? "all papers" : PAPERS.find(p=>p.code===ACTIVE).code+" · "+PAPERS.find(p=>p.code===ACTIVE).group) +'</div></div>'
+      +      '<div class="countdown">'+countdownHtml+'</div>'
+      +    '</div>'
+      +    '<div class="content">'
+      +      (usingMemoryFallback ? '<div class="storage-warning">⚠ Private/incognito mode detected \u2014 your notes won\'t be saved after you close this tab. Open in a normal browser window to keep your data.</div>' : '')
+      +      mainHtml
+      +    '</div>'
+      +  '</main>'
+      + '</div>';
+
+    attachEvents();
+  }
+
+  function renderDashboard(overall){
+    let cards = "";
+    const term = SEARCH.trim().toLowerCase();
+    PAPERS.forEach(p => {
+      if(term){
+        const hay = (p.title+" "+p.code+" "+DATA[p.code].modules.map(m=>m.notes).join(" ")).toLowerCase();
+        if(hay.indexOf(term) === -1) return;
+      }
+      const pct = paperProgress(p.code);
+      const confident = DATA[p.code].modules.filter(m=>m.status==="confident").length;
+      cards += '<button class="pcard" data-nav="'+p.code+'">'
+        + '<div class="pcard-top"><span class="pcard-code">'+p.code+'</span><span class="pcard-grp">'+p.group+'</span></div>'
+        + '<div class="pcard-title">'+escapeHtml(p.title)+'</div>'
+        + '<div class="pcard-bar"><i style="width:'+pct+'%"></i></div>'
+        + '<div class="pcard-foot"><span>'+pct+'% ready</span><span>'+confident+'/'+p.modules.length+' confident</span></div>'
+        + '</button>';
+    });
+    if(!cards){ cards = '<p class="empty-row">No papers match that search.</p>'; }
+    return '<div class="dash-head">'
+      + '<div class="dash-stat">Overall readiness: <b>'+overall+'%</b> across '+PAPERS.length+' papers</div>'
+      + '<input class="search" id="searchInput" placeholder="Search notes & papers…" value="'+escapeHtml(SEARCH)+'">'
+      + '</div>'
+      + '<div class="grid">'+cards+'</div>'
+      + '<div class="backup-card">'
+      +   '<div class="backup-title">Backup & Restore</div>'
+      +   '<p class="backup-desc">Your notes live in this browser only. To use this on another device (or another browser), download a backup here, then open it on the other device and import it there.</p>'
+      +   '<div class="backup-actions">'
+      +     '<button id="downloadBackupBtn" class="backup-btn backup-btn-primary">⬇ Download backup (.json)</button>'
+      +     '<button id="importBackupBtn" class="backup-btn">⬆ Import backup (.json)</button>'
+      +     (DEFERRED_INSTALL && !APP_INSTALLED ? '<button id="installAppBtn" class="backup-btn backup-btn-primary">⊕ Install app</button>' : '')
+      +     '<input type="file" id="importBackupInput" accept="application/json" style="display:none">'
+      +   '</div>'
+      +   (APP_INSTALLED ? '<p class="backup-installed">✓ Installed as an app on this device.</p>' : '')
+      + '</div>';
+  }
+
+  function renderPaper(code){
+    const p = PAPERS.find(x=>x.code===code);
+    const data = DATA[code];
+    let html = '<button class="back-link" data-nav="dashboard">← All papers</button>';
+    p.modules.forEach((title, idx) => {
+      const m = data.modules[idx];
+      html += renderModuleCard(code, idx, title, m, p.modules.length === 1);
+    });
+    return html;
+  }
+
+  function renderModuleCard(code, idx, title, m, single){
+    const tag = single ? "•" : ("M"+(idx+1));
+    let statusOptions = STATUS_ORDER.map(s =>
+      '<option value="'+s+'" '+(s===m.status?"selected":"")+'>'+STATUS_LABEL[s]+'</option>'
+    ).join("");
+
+    let papersRows = m.papers.map(qp =>
+      '<div class="row-item">'
+        + '<div class="row-main"><b>'+escapeHtml(qp.year||"—")+' · '+escapeHtml(qp.source||"")+'</b>'
+        + (qp.note ? '<div class="row-meta">'+escapeHtml(qp.note)+'</div>' : '')
+        + (qp.url ? '<div class="row-meta"><a href="'+escapeHtml(qp.url)+'" target="_blank" rel="noopener">'+escapeHtml(qp.url)+'</a></div>' : '')
+        + '</div>'
+        + '<button class="row-del" data-del-paper="'+code+'|'+idx+'|'+qp.id+'" aria-label="Remove">×</button>'
+      + '</div>'
+    ).join("") || '<p class="empty-row">No question papers logged yet.</p>';
+
+    let resRows = m.resources.map(r =>
+      '<div class="row-item">'
+        + '<div class="row-main"><b>'+escapeHtml(r.label||"")+'</b>'
+        + (r.url ? '<div class="row-meta"><a href="'+escapeHtml(r.url)+'" target="_blank" rel="noopener">'+escapeHtml(r.url)+'</a></div>' : '')
+        + '</div>'
+        + '<button class="row-del" data-del-res="'+code+'|'+idx+'|'+r.id+'" aria-label="Remove">×</button>'
+      + '</div>'
+    ).join("") || '<p class="empty-row">No resources added yet.</p>';
+
+    const papersKey = code+"|"+idx+"|papers";
+    const resKey = code+"|"+idx+"|res";
+    const papersOpen = !!OPEN[papersKey];
+    const resOpen = !!OPEN[resKey];
+
+    return '<div class="module-card" data-status="'+m.status+'">'
+      + '<div class="module-head">'
+      +   '<div class="module-tag">'+tag+'</div>'
+      +   '<div class="module-title">'+escapeHtml(title)+'</div>'
+      +   '<select class="status-pill" data-status-for="'+code+'|'+idx+'" data-status="'+m.status+'">'+statusOptions+'</select>'
+      + '</div>'
+      + '<div class="module-body">'
+      +   '<div class="field-label">Notes & summary <span class="save-flag" id="flag-'+code+'-'+idx+'">saved</span></div>'
+      +   '<textarea class="notes" data-notes-for="'+code+'|'+idx+'" placeholder="Key formulas, derivations, things to revise…">'+escapeHtml(m.notes)+'</textarea>'
+
+      +   '<div class="subsection">'
+      +     '<button type="button" class="subsection-toggle" data-toggle-key="'+papersKey+'"><span class="subsection-arrow">'+(papersOpen?"▾":"▸")+'</span>Previous question papers ('+m.papers.length+')</button>'
+      +     (papersOpen ? (
+                '<div class="subsection-body">'
+              +   '<div class="row-list">'+papersRows+'</div>'
+              +   '<div class="add-form" data-add-paper="'+code+'|'+idx+'">'
+              +     '<input data-f="year" placeholder="Year / cycle (e.g. Apr-2025)">'
+              +     '<input data-f="source" placeholder="Source (e.g. VTU coursework exam)">'
+              +     '<input data-f="note" placeholder="Topics covered / notes">'
+              +     '<input data-f="url" placeholder="Link (optional)">'
+              +     '<button data-add-paper-btn="'+code+'|'+idx+'">Add</button>'
+              +   '</div>'
+              + '</div>'
+              ) : '')
+      +   '</div>'
+
+      +   '<div class="subsection">'
+      +     '<button type="button" class="subsection-toggle" data-toggle-key="'+resKey+'"><span class="subsection-arrow">'+(resOpen?"▾":"▸")+'</span>Study resources ('+m.resources.length+')</button>'
+      +     (resOpen ? (
+                '<div class="subsection-body">'
+              +   '<div class="row-list">'+resRows+'</div>'
+              +   '<div class="add-form" data-add-res="'+code+'|'+idx+'">'
+              +     '<input data-f="label" placeholder="Title (e.g. Goldstein Ch.7)">'
+              +     '<input data-f="url" placeholder="Link (optional)">'
+              +     '<button data-add-res-btn="'+code+'|'+idx+'">Add</button>'
+              +   '</div>'
+              + '</div>'
+              ) : '')
+      +   '</div>'
+      + '</div>'
+      + '</div>';
+  }
+
+  let notesTimers = {};
+
+  function attachEvents(){
+    app.querySelectorAll("[data-nav]").forEach(el => {
+      el.addEventListener("click", () => { ACTIVE = el.getAttribute("data-nav"); render(); });
+    });
+
+    app.querySelectorAll("[data-toggle-key]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-toggle-key");
+        OPEN[key] = !OPEN[key];
+        render();
+      });
+    });
+
+    const examInput = document.getElementById("examDateInput");
+    if(examInput){
+      examInput.addEventListener("change", async () => {
+        SETTINGS.examDate = examInput.value;
+        await saveSettings();
+        render();
+      });
+    }
+
+    const searchInput = document.getElementById("searchInput");
+    if(searchInput){
+      searchInput.addEventListener("input", () => {
+        SEARCH = searchInput.value;
+        render();
+        setTimeout(()=>{ const el = document.getElementById("searchInput"); if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0);
+      });
+    }
+
+    app.querySelectorAll("[data-status-for]").forEach(sel => {
+      sel.addEventListener("change", async () => {
+        const [code, idx] = sel.getAttribute("data-status-for").split("|");
+        DATA[code].modules[idx].status = sel.value;
+        await savePaper(code);
+        render();
+      });
+    });
+
+    app.querySelectorAll("[data-notes-for]").forEach(ta => {
+      const key = ta.getAttribute("data-notes-for");
+      ta.addEventListener("input", () => {
+        const [code, idx] = key.split("|");
+        DATA[code].modules[idx].notes = ta.value;
+        clearTimeout(notesTimers[key]);
+        notesTimers[key] = setTimeout(async () => {
+          await savePaper(code);
+          const flag = document.getElementById("flag-"+code+"-"+idx);
+          if(flag){ flag.classList.add("show"); setTimeout(()=>flag.classList.remove("show"), 1200); }
+        }, 700);
+      });
+    });
+
+    app.querySelectorAll("[data-add-paper-btn]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const [code, idx] = btn.getAttribute("data-add-paper-btn").split("|");
+        const wrap = btn.closest("[data-add-paper]");
+        const get = f => wrap.querySelector('[data-f="'+f+'"]').value.trim();
+        const year = get("year"), source = get("source"), note = get("note"), url = get("url");
+        if(!year && !source){ return; }
+        DATA[code].modules[idx].papers.push({ id:uid(), year, source, note, url });
+        await savePaper(code);
+        showToast("Question paper added");
+        render();
+      });
+    });
+
+    app.querySelectorAll("[data-add-res-btn]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const [code, idx] = btn.getAttribute("data-add-res-btn").split("|");
+        const wrap = btn.closest("[data-add-res]");
+        const get = f => wrap.querySelector('[data-f="'+f+'"]').value.trim();
+        const label = get("label"), url = get("url");
+        if(!label){ return; }
+        DATA[code].modules[idx].resources.push({ id:uid(), label, url });
+        await savePaper(code);
+        showToast("Resource added");
+        render();
+      });
+    });
+
+    app.querySelectorAll("[data-del-paper]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const [code, idx, id] = btn.getAttribute("data-del-paper").split("|");
+        DATA[code].modules[idx].papers = DATA[code].modules[idx].papers.filter(x=>x.id!==id);
+        await savePaper(code);
+        render();
+      });
+    });
+
+    app.querySelectorAll("[data-del-res]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const [code, idx, id] = btn.getAttribute("data-del-res").split("|");
+        DATA[code].modules[idx].resources = DATA[code].modules[idx].resources.filter(x=>x.id!==id);
+        await savePaper(code);
+        render();
+      });
+    });
+
+    const installAppBtn = document.getElementById("installAppBtn");
+    if(installAppBtn){
+      installAppBtn.addEventListener("click", async () => {
+        if(!DEFERRED_INSTALL) return;
+        DEFERRED_INSTALL.prompt();
+        const choice = await DEFERRED_INSTALL.userChoice;
+        if(choice && choice.outcome === "accepted"){ showToast("Installing…"); }
+        DEFERRED_INSTALL = null;
+        render();
+      });
+    }
+
+    const downloadBackupBtn = document.getElementById("downloadBackupBtn");
+    if(downloadBackupBtn){
+      downloadBackupBtn.addEventListener("click", () => {
+        try{
+          const payload = {
+            app: "vtu-coursework-planner",
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            settings: SETTINGS,
+            papers: DATA
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          const datePart = new Date().toISOString().slice(0,10);
+          a.href = url;
+          a.download = "vtu-coursework-backup-"+datePart+".json";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast("Backup downloaded");
+        }catch(e){
+          showToast("Couldn't create backup file");
+        }
+      });
+    }
+
+    const importBackupBtn = document.getElementById("importBackupBtn");
+    const importBackupInput = document.getElementById("importBackupInput");
+    if(importBackupBtn && importBackupInput){
+      importBackupBtn.addEventListener("click", () => importBackupInput.click());
+      importBackupInput.addEventListener("change", () => {
+        const file = importBackupInput.files && importBackupInput.files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          let payload;
+          try{ payload = JSON.parse(reader.result); }catch(e){
+            showToast("That file isn't valid backup JSON");
+            importBackupInput.value = "";
+            return;
+          }
+          if(!payload || typeof payload !== "object" || !payload.papers){
+            showToast("That file doesn't look like a planner backup");
+            importBackupInput.value = "";
+            return;
+          }
+          const count = Object.keys(payload.papers).length;
+          const ok = confirm(
+            "Import backup from " + (payload.exportedAt ? payload.exportedAt.slice(0,10) : "unknown date") + "?\n\n"
+            + "This will OVERWRITE the data currently saved in this browser for " + count + " paper(s) with the data from the file. This cannot be undone."
+          );
+          if(!ok){ importBackupInput.value = ""; return; }
+          for(const code of Object.keys(payload.papers)){
+            await safeSet("paper:"+code, JSON.stringify(payload.papers[code]));
+          }
+          if(payload.settings){ await safeSet("settings", JSON.stringify(payload.settings)); }
+          importBackupInput.value = "";
+          showToast("Backup imported — reloading…");
+          setTimeout(() => location.reload(), 700);
+        };
+        reader.onerror = () => showToast("Couldn't read that file");
+        reader.readAsText(file);
+      });
+    }
+
+    const exportBtn = document.getElementById("exportBtn");
+    if(exportBtn){
+      exportBtn.addEventListener("click", async () => {
+        let out = "VTU Ph.D. COURSEWORK DOSSIER\n";
+        if(SETTINGS.examDate) out += "Exam date: "+SETTINGS.examDate+"\n";
+        out += "\n";
+        PAPERS.forEach(p => {
+          out += "=".repeat(60) + "\n" + p.code+" — "+p.title+" ("+p.group+")\n" + "=".repeat(60) + "\n";
+          p.modules.forEach((title, idx) => {
+            const m = DATA[p.code].modules[idx];
+            out += "\n["+STATUS_LABEL[m.status]+"] "+title+"\n";
+            if(m.notes) out += m.notes + "\n";
+            if(m.papers.length){
+              out += "Question papers:\n";
+              m.papers.forEach(qp => out += "  - "+qp.year+" / "+qp.source+(qp.note?" — "+qp.note:"")+(qp.url?" ("+qp.url+")":"")+"\n");
+            }
+            if(m.resources.length){
+              out += "Resources:\n";
+              m.resources.forEach(r => out += "  - "+r.label+(r.url?" ("+r.url+")":"")+"\n");
+            }
+          });
+          out += "\n";
+        });
+        try{
+          await navigator.clipboard.writeText(out);
+          showToast("Copied all notes to clipboard");
+        }catch(e){
+          showToast("Could not access clipboard");
+        }
+      });
+    }
+
+    const clearBtn = document.getElementById("clearBtn");
+    if(clearBtn){
+      clearBtn.addEventListener("click", async () => {
+        if(!confirm("Clear all saved notes, statuses, question papers and resources? This cannot be undone.")) return;
+        for(const p of PAPERS){
+          DATA[p.code] = emptyPaperData(p.modules.length);
+          await safeDelete("paper:"+p.code);
+        }
+        SETTINGS = { examDate:"" };
+        await safeDelete("settings");
+        ACTIVE = "dashboard";
+        render();
+        showToast("All data cleared");
+      });
+    }
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    DEFERRED_INSTALL = e;
+    render();
+  });
+  window.addEventListener("appinstalled", () => {
+    APP_INSTALLED = true;
+    DEFERRED_INSTALL = null;
+    render();
+  });
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("service-worker.js").catch(() => {});
+    });
+  }
+
+  (async function init(){
+    await loadAll();
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
